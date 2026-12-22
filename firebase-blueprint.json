@@ -1,0 +1,275 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Cloud-synced Spanish learning profile, preferences, daily tasks, and progress statistics owned by an authenticated Google user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner; must match the document ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Learner display name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "description": "Private Google account email (strictly owner-only read/write).",
+          "maxLength": 200
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional Google avatar URL.",
+          "maxLength": 2000
+        },
+        "language": {
+          "type": "string",
+          "enum": ["ar", "es", "en", "fr"],
+          "description": "UI language preference."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2"],
+          "description": "Current CEFR Spanish proficiency level."
+        },
+        "dailyTasksDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD local date key for current daily tasks.",
+          "maxLength": 20
+        },
+        "dailyTasks": {
+          "type": "array",
+          "description": "Bounded list of daily study tasks (default + custom).",
+          "maxItems": 30
+        },
+        "grammarScores": {
+          "type": "object",
+          "description": "Map of grammar unit ID to best percentage score (0-100)."
+        },
+        "readingScores": {
+          "type": "object",
+          "description": "Map of reading exercise ID to best percentage score (0-100)."
+        },
+        "listeningScores": {
+          "type": "object",
+          "description": "Map of listening exercise ID to best percentage score (0-100)."
+        },
+        "totalAttempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "totalCorrect": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "xp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "streakDays": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "weeklyActivity": {
+          "type": "object",
+          "description": "Map of YYYY-MM-DD date string to completed activity count."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "email",
+        "photoUrl",
+        "language",
+        "level",
+        "dailyTasksDate",
+        "dailyTasks",
+        "grammarScores",
+        "readingScores",
+        "listeningScores",
+        "totalAttempts",
+        "totalCorrect",
+        "xp",
+        "streakDays",
+        "lastActiveDate",
+        "weeklyActivity",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductionSubmission": {
+      "title": "ProductionSubmission",
+      "description": "Evaluated written production or linguistic mediation submission belonging to a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "taskTitle": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "taskType": { "type": "string", "enum": ["production", "mediation"] },
+        "response": { "type": "string", "maxLength": 15000 },
+        "evaluation": { "type": "object" },
+        "submittedAt": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "uid",
+        "taskId",
+        "taskTitle",
+        "taskType",
+        "response",
+        "evaluation",
+        "submittedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VideoAnalysisResult": {
+      "title": "VideoAnalysisResult",
+      "description": "Analyzed video transcript, linguistic breakdown, quiz score, and prompt evaluation belonging to a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "videoId": { "type": "string", "maxLength": 120 },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "transcript": { "type": "string", "maxLength": 100000 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "estimatedLevel": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "levelRationale": { "type": "string", "maxLength": 2000 },
+        "summarySpanish": { "type": "string", "maxLength": 5000 },
+        "summaryUiLang": { "type": "string", "maxLength": 5000 },
+        "culturalNote": { "type": "string", "maxLength": 3000 },
+        "keyThemes": { "type": "array", "maxItems": 30 },
+        "commonExpressions": { "type": "array", "maxItems": 40 },
+        "shadowingSentences": { "type": "array", "maxItems": 40 },
+        "clozeDrills": { "type": "array", "maxItems": 40 },
+        "vocabulary": { "type": "array", "maxItems": 60 },
+        "grammarPoints": { "type": "array", "maxItems": 40 },
+        "comprehensionQuiz": { "type": "array", "maxItems": 30 },
+        "mediationPrompt": { "type": "string", "maxLength": 3000 },
+        "analyzedAt": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "quizScore": { "type": "number", "minimum": 0, "maximum": 100 },
+        "promptEvaluation": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "uid",
+        "videoId",
+        "videoUrl",
+        "transcript",
+        "title",
+        "estimatedLevel",
+        "levelRationale",
+        "summarySpanish",
+        "summaryUiLang",
+        "culturalNote",
+        "keyThemes",
+        "commonExpressions",
+        "shadowingSentences",
+        "clozeDrills",
+        "vocabulary",
+        "grammarPoints",
+        "comprehensionQuiz",
+        "mediationPrompt",
+        "analyzedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AccessRequest": {
+      "title": "AccessRequest",
+      "description": "Google account sign-in approval status and pending request metadata for gated studio access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 2000 },
+        "language": { "type": "string", "enum": ["ar", "es", "en", "fr"] },
+        "status": { "type": "string", "enum": ["pending", "code_issued", "approved", "revoked"] },
+        "requestedAt": { "type": "string", "format": "date-time" },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "photoUrl",
+        "language",
+        "status",
+        "requestedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AccessCode": {
+      "title": "AccessCode",
+      "description": "Single-use, account-bound SHA-256 passcode record issued by the administrator for one Google user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "codeHash": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "used": { "type": "boolean" },
+        "issuedBy": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "submittedCode": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "redeemedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "codeHash",
+        "used",
+        "issuedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user learning profile and progress metrics. Strictly owned by the approved Google user."
+    },
+    "/users/{userId}/productionSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/ProductionSubmission" },
+      "description": "User's written production and linguistic mediation submissions and AI evaluations."
+    },
+    "/users/{userId}/videoAnalyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/VideoAnalysisResult" },
+      "description": "User's cloud-synced analyzed videos, transcripts, quiz scores, and prompt grading results."
+    },
+    "/accessRequests/{userId}": {
+      "schema": { "$ref": "#/entities/AccessRequest" },
+      "description": "Approval state for each Google user requesting entry into AulaViva."
+    },
+    "/accessCodes/{userId}": {
+      "schema": { "$ref": "#/entities/AccessCode" },
+      "description": "Admin-issued single-use passcode hashes bound to a single Google UID; unreadable by students."
+    }
+  }
+}

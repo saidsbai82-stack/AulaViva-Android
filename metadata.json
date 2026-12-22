@@ -1,0 +1,6 @@
+{
+  "name": "AulaViva — Estudio de Español",
+  "description": "Plataforma local de aprendizaje de español con seguimiento diario, gramática interactiva, comprensión escrita y oral, producción y mediación, y análisis de vídeos de YouTube.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

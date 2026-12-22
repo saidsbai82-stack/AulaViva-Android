@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: aulaviva
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: onboarding@resend.dev
+      - key: ADMIN_EMAIL
+        value: learnwithbrotes@gmail.com
+      - key: APP_URL
+        sync: false

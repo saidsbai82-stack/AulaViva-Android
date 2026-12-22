@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AulaViva</string>
+    <string name="title_activity_main">AulaViva</string>
+    <string name="package_name">com.aulaviva.app</string>
+    <string name="custom_url_scheme">com.aulaviva.app</string>
+</resources>

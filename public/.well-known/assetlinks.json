@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.learnwithbrotes.aulaviva",
+      "sha256_cert_fingerprints": [
+        "07:37:2C:02:E1:88:F2:29:3B:03:A7:5C:C2:F3:EA:4A:17:59:A8:84:63:0D:8D:37:AA:DC:79:15:8E:DB:CB:C9",
+        "1C:4C:0D:85:43:9C:3E:76:73:F4:EA:40:74:A7:89:97:6E:C6:34:A2:26:A6:88:1A:9E:77:9A:F9:84:C9:8C:D0"
+      ]
+    }
+  }
+]

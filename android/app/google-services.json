@@ -1,0 +1,100 @@
+{
+  "project_info": {
+    "project_number": "514356265402",
+    "project_id": "aulaviva-e4123",
+    "storage_bucket": "aulaviva-e4123.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514356265402:android:d1e02e9dc570e301771d83",
+        "android_client_info": {
+          "package_name": "com.aulaviva.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "514356265402-0do7igjrh8tjjghlsk8kbq7r8t9gjd2h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aulaviva.app",
+            "certificate_hash": "079e60cd3bdf0bfcba3bb447138869f56f158d08"
+          }
+        },
+        {
+          "client_id": "514356265402-ilqn9pk0lt9f941o2htuuiahjeg7d7cr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCBpV4zTmQR2MYSI0zp5qMcFavCYZkh7JE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "514356265402-ilqn9pk0lt9f941o2htuuiahjeg7d7cr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:514356265402:android:2aef871d15f79931771d83",
+        "android_client_info": {
+          "package_name": "com.learnwithbrotes.aulaviva"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "514356265402-3gs16rqcv630f15r4n2ivddid6qjcie2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.learnwithbrotes.aulaviva",
+            "certificate_hash": "6fbae337a553f358ee94116918279642d34af8b8"
+          }
+        },
+        {
+          "client_id": "514356265402-9q14m2jpha5ldq845pj1l0ms0rpo6rif.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.learnwithbrotes.aulaviva",
+            "certificate_hash": "60882dacadd3c63b7bd8deeeac8f4809b5881d93"
+          }
+        },
+        {
+          "client_id": "514356265402-rng80q87cjiefm7vqgdva2qbn12ji6sc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.learnwithbrotes.aulaviva",
+            "certificate_hash": "4570886ac156cf22111900e68f845222100ea244"
+          }
+        },
+        {
+          "client_id": "514356265402-ilqn9pk0lt9f941o2htuuiahjeg7d7cr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCBpV4zTmQR2MYSI0zp5qMcFavCYZkh7JE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "514356265402-ilqn9pk0lt9f941o2htuuiahjeg7d7cr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

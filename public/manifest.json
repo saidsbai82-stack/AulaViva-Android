@@ -1,0 +1,35 @@
+{
+  "name": "AulaViva — Vive el español",
+  "short_name": "AulaViva",
+  "description": "Plataforma interactiva de aprendizaje de español (A1–B2) con seguimiento diario, gramática, comprensión escrita y oral, producción y mediación, y análisis de vídeos.",
+  "lang": "ar",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#E0F2FE",
+  "theme_color": "#1D4ED8",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,519 @@
+From 074bf3e709b21dbe298bdaf68e287e77781f6dcd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 00:53:01 +0100
+Subject: [PATCH] Apply kids 'Candy 3D' design theme
+
+Sky gradient canvas, Baloo Bhaijaan 2 + Tajawal fonts, rounder radii,
+solid 3D lip shadows on cards and buttons, gold star pills, pastel module
+tiles, candy progress bars, bouncy press/enter/pop-in animations.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014qrHrBr64ThnS9G5egxkrt
+---
+ index.html                       |   4 +-
+ src/App.tsx                      |   4 +-
+ src/components/BrandCrest.tsx    |   2 +-
+ src/components/DashboardView.tsx |  33 ++---
+ src/components/TopNav.tsx        |  12 +-
+ src/index.css                    | 200 ++++++++++++++++++++++++++-----
+ 6 files changed, 201 insertions(+), 54 deletions(-)
+
+diff --git a/index.html b/index.html
+index e4e8926..8264679 100644
+--- a/index.html
++++ b/index.html
+@@ -18,11 +18,11 @@
+     <link rel="preconnect" href="https://fonts.googleapis.com" />
+     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+     <link
+-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
++      href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+       rel="stylesheet"
+     />
+   </head>
+-  <body class="bg-[#F8FAFC] text-slate-800 dark:bg-[#0F172A] dark:text-slate-100 antialiased selection:bg-blue-100 selection:text-blue-900 dark:selection:bg-violet-900/60 dark:selection:text-white">
++  <body class="text-[#1E3A5F] dark:bg-[#0F172A] dark:text-slate-100 antialiased selection:bg-blue-100 selection:text-blue-900 dark:selection:bg-violet-900/60 dark:selection:text-white">
+     <div id="root"></div>
+     <script type="module" src="/src/main.tsx"></script>
+   </body>
+diff --git a/src/App.tsx b/src/App.tsx
+index 6c55677..daf0573 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -471,7 +471,7 @@ export default function App() {
+     return (
+       <div
+         dir={isRtl ? "rtl" : "ltr"}
+-        className="min-h-screen bg-gradient-to-b from-[#EBF4FF] via-[#F5F9FF] to-[#EEF5FF] dark:from-[#0B1220] dark:via-[#0F172A] dark:to-[#0B1220] flex items-center justify-center p-6"
++        className="min-h-screen bg-gradient-to-b from-[#BAE6FD] via-[#E0F2FE] to-[#FEFCE8] dark:from-[#0B1A33] dark:via-[#0F172A] dark:to-[#0B1220] flex items-center justify-center p-6"
+       >
+         <div className="bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 rounded-3xl px-8 py-7 shadow-soft flex flex-col items-center gap-3 text-center">
+           <BrandCrest className="w-12 h-12" />
+@@ -516,7 +516,7 @@ export default function App() {
+   return (
+     <div
+       dir={isRtl ? "rtl" : "ltr"}
+-      className="min-h-screen bg-gradient-to-b from-[#EBF4FF] via-[#F5F9FF] to-[#EEF5FF] dark:from-[#0B1220] dark:via-[#0F172A] dark:to-[#0B1220] text-slate-800 dark:text-slate-100 flex flex-col transition-colors duration-300"
++      className="min-h-screen bg-gradient-to-b from-[#BAE6FD] via-[#E0F2FE] to-[#FEFCE8] dark:from-[#0B1A33] dark:via-[#0F172A] dark:to-[#0B1220] text-slate-800 dark:text-slate-100 flex flex-col transition-colors duration-300"
+     >
+       <TopNav
+         user={activeUser}
+diff --git a/src/components/BrandCrest.tsx b/src/components/BrandCrest.tsx
+index 6f0459c..33ae63f 100644
+--- a/src/components/BrandCrest.tsx
++++ b/src/components/BrandCrest.tsx
+@@ -7,7 +7,7 @@ interface BrandCrestProps {
+ export const BrandCrest: React.FC<BrandCrestProps> = ({ className = "w-10 h-10" }) => {
+   return (
+     <div
+-      className={`rounded-2xl bg-aulaviva-gradient flex items-center justify-center p-2 text-white shadow-lg shadow-blue-600/25 shrink-0 ${className}`}
++      className={`rounded-2xl bg-aulaviva-gradient flex items-center justify-center p-2 text-white shadow-[0_4px_0_#172554] shrink-0 animate-float ${className}`}
+       aria-hidden="true"
+     >
+       <svg viewBox="0 0 24 24" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="2.2">
+diff --git a/src/components/DashboardView.tsx b/src/components/DashboardView.tsx
+index de3a4c8..4eaab91 100644
+--- a/src/components/DashboardView.tsx
++++ b/src/components/DashboardView.tsx
+@@ -162,7 +162,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
+         : `${grammarCompleted}/${GRAMMAR_LESSONS.length}`,
+       pct: grammarPct,
+       icon: Sparkles,
+-      cardTint: "bg-white dark:bg-slate-800 border-blue-200/70 dark:border-slate-700/80 hover:border-[#1D4ED8]",
++      cardTint: "bg-[#E0F2FE] dark:bg-slate-800 border-white dark:border-slate-700/80 shadow-[0_6px_0_#BAE6FD] dark:shadow-[0_6px_0_#020617]",
+       iconBox: "bg-[#1D4ED8] text-white shadow-sm shadow-blue-700/25",
+       barClass: "bg-[#1D4ED8]",
+     },
+@@ -174,7 +174,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
+         : `${vocabCompleted}/${VOCABULARY_DOMAINS.length}`,
+       pct: vocabPct,
+       icon: BookMarked,
+-      cardTint: "bg-white dark:bg-slate-800 border-teal-200/70 dark:border-slate-700/80 hover:border-teal-500",
++      cardTint: "bg-[#CCFBF1] dark:bg-slate-800 border-white dark:border-slate-700/80 shadow-[0_6px_0_#99F6E4] dark:shadow-[0_6px_0_#020617]",
+       iconBox: "bg-teal-600 text-white shadow-sm shadow-teal-600/25",
+       barClass: "bg-teal-600",
+     },
+@@ -184,7 +184,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
+       countText: isTrialRestricted ? tText(UI_STRINGS.trial.onePerLevelLabel, user.language) : undefined,
+       pct: listeningPct,
+       icon: Headphones,
+-      cardTint: "bg-white dark:bg-slate-800 border-violet-200/70 dark:border-slate-700/80 hover:border-violet-500",
++      cardTint: "bg-[#EDE9FE] dark:bg-slate-800 border-white dark:border-slate-700/80 shadow-[0_6px_0_#DDD6FE] dark:shadow-[0_6px_0_#020617]",
+       iconBox: "bg-violet-600 text-white shadow-sm shadow-violet-600/25",
+       barClass: "bg-violet-600",
+     },
+@@ -194,7 +194,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
+       countText: isTrialRestricted ? tText(UI_STRINGS.trial.onePerLevelLabel, user.language) : undefined,
+       pct: readingPct,
+       icon: FileText,
+-      cardTint: "bg-white dark:bg-slate-800 border-emerald-200/70 dark:border-slate-700/80 hover:border-emerald-500",
++      cardTint: "bg-[#DCFCE7] dark:bg-slate-800 border-white dark:border-slate-700/80 shadow-[0_6px_0_#BBF7D0] dark:shadow-[0_6px_0_#020617]",
+       iconBox: "bg-emerald-500 text-white shadow-sm shadow-emerald-600/25",
+       barClass: "bg-emerald-500",
+     },
+@@ -204,7 +204,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
+       countText: isTrialRestricted ? tText(UI_STRINGS.trial.onePerLevelLabel, user.language) : undefined,
+       pct: productionPct,
+       icon: PenTool,
+-      cardTint: "bg-white dark:bg-slate-800 border-orange-200/70 dark:border-slate-700/80 hover:border-orange-500",
++      cardTint: "bg-[#FFE4E6] dark:bg-slate-800 border-white dark:border-slate-700/80 shadow-[0_6px_0_#FECDD3] dark:shadow-[0_6px_0_#020617]",
+       iconBox: "bg-orange-500 text-white shadow-sm shadow-orange-500/25",
+       barClass: "bg-orange-500",
+     },
+@@ -214,7 +214,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
+       countText: `${videosCompleted}`,
+       pct: videosPct,
+       icon: Video,
+-      cardTint: "bg-white dark:bg-slate-800 border-sky-200/70 dark:border-slate-700/80 hover:border-sky-500",
++      cardTint: "bg-[#FEF3C7] dark:bg-slate-800 border-white dark:border-slate-700/80 shadow-[0_6px_0_#FDE68A] dark:shadow-[0_6px_0_#020617]",
+       iconBox: "bg-sky-500 text-white shadow-sm shadow-sky-500/25",
+       barClass: "bg-sky-500",
+     },
+@@ -253,7 +253,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
+       {/* Top Row: Royal Cobalt Hero Card + Daily Goal & 7-Day Activity Card */}
+       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+         {/* Royal Cobalt Hero Card (Inspired by Screenshot 3) */}
+-        <div className="lg:col-span-6 rounded-3xl bg-aulaviva-gradient text-white p-6 sm:p-7 shadow-xl shadow-blue-900/15 relative overflow-hidden flex flex-col justify-between gap-5">
++        <div className="lg:col-span-6 rounded-3xl bg-aulaviva-gradient text-white p-6 sm:p-7 shadow-[0_7px_0_#172554] relative overflow-hidden flex flex-col justify-between gap-5">
++          <div className="absolute inset-0 pointer-events-none opacity-60 bg-[repeating-conic-gradient(from_0deg_at_85%_15%,rgba(255,255,255,0.07)_0deg_10deg,transparent_10deg_20deg)]" />
+           <div className="absolute -end-10 -top-10 w-44 h-44 rounded-full bg-sky-400/20 blur-2xl pointer-events-none" />
+           <div className="absolute -start-10 -bottom-10 w-40 h-40 rounded-full bg-amber-400/15 blur-2xl pointer-events-none" />
+ 
+@@ -271,12 +272,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
+             </div>
+ 
+             <div className="shrink-0 flex flex-col items-end gap-2">
+-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-xs font-mono-tabular font-bold border border-white/15">
+-                <Flame className="w-3.5 h-3.5 text-amber-300 fill-amber-400" />
++              <div className="star-pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-mono-tabular">
++                <Flame className="w-4 h-4 text-orange-500 fill-orange-400 animate-bob" />
+                 <span>{user.stats.streakDays} {tText(t.daysUnit, user.language)}</span>
+               </div>
+-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-xs font-mono-tabular font-bold border border-white/15">
+-                <Star className="w-3.5 h-3.5 text-amber-300 fill-amber-400" />
++              <div className="star-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-mono-tabular">
++                <Star className="w-4 h-4 text-amber-500 fill-amber-400 animate-bob" />
+                 <span>{user.stats.xp} XP</span>
+               </div>
+             </div>
+@@ -300,7 +301,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
+             <button
+               type="button"
+               onClick={() => onSelectGrammarLevel(user.level)}
+-              className="w-full py-3.5 px-5 rounded-2xl bg-aulaviva-amber hover:brightness-105 text-slate-950 font-display font-extrabold text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer"
++              className="w-full py-3.5 px-5 rounded-2xl bg-aulaviva-amber hover:brightness-105 text-[#172554] font-display font-extrabold text-base flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+             >
+               <Play className="w-4 h-4 fill-slate-950" />
+               <span>{tText(t.continueLesson, user.language)}</span>
+@@ -437,11 +438,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
+                   }
+                   onNavigate(card.section);
+                 }}
+-                className={`p-4 rounded-3xl border shadow-soft hover:shadow-md transition-all text-start flex flex-col justify-between gap-3 group cursor-pointer ${card.cardTint}`}
++                className={`p-4 rounded-3xl border-2 hover:-translate-y-1 transition-all text-start flex flex-col justify-between gap-3 group cursor-pointer ${card.cardTint}`}
+               >
+                 <div className="flex items-center justify-between gap-2">
+                   <div
+-                    className={`w-11 h-11 rounded-2xl ${card.iconBox} flex items-center justify-center shrink-0 group-hover:scale-105 transition`}
++                    className={`w-12 h-12 rounded-2xl ${card.iconBox} flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:animate-wiggle transition`}
+                   >
+                     <Icon className="w-5 h-5" />
+                   </div>
+@@ -467,9 +468,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
+                   )}
+                 </div>
+ 
+-                <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
++                <div className="w-full h-3.5 rounded-full bg-white/80 dark:bg-slate-700 shadow-[inset_0_-2px_0_#BFDBFE] dark:shadow-none overflow-hidden">
+                   <div
+-                    className={`h-full ${card.barClass} rounded-full transition-all duration-500`}
++                    className="h-full progress-candy rounded-full transition-all duration-1000 ease-out"
+                     style={{ width: `${lockedCard ? 0 : card.pct}%` }}
+                   />
+                 </div>
+diff --git a/src/components/TopNav.tsx b/src/components/TopNav.tsx
+index 73ba6c4..6ee6ae5 100644
+--- a/src/components/TopNav.tsx
++++ b/src/components/TopNav.tsx
+@@ -150,8 +150,8 @@ export const TopNav: React.FC<TopNavProps> = ({
+             title={label}
+             className={`group relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] ${
+               active
+-                ? "ring-2 ring-[#1D4ED8] dark:ring-sky-400 ring-offset-2 ring-offset-[#F4F9FF] dark:ring-offset-slate-900 shadow-md shadow-blue-700/25 scale-105"
+-                : "border border-slate-200/80 dark:border-slate-700/80 hover:scale-105 hover:ring-2 hover:ring-[#1D4ED8]/50 dark:hover:ring-sky-400/50 shadow-2xs"
++                ? "ring-4 ring-[#38BDF8] dark:ring-sky-400 ring-offset-2 ring-offset-white dark:ring-offset-slate-900 shadow-[0_5px_0_#0284C7] -translate-y-1 scale-110"
++                : "border-2 border-white dark:border-slate-700/80 hover:-translate-y-0.5 hover:scale-105 shadow-[0_4px_0_#BFDBFE] dark:shadow-[0_4px_0_#020617]"
+             }`}
+           >
+             <span className="w-full h-full rounded-xl sm:rounded-2xl overflow-hidden bg-white flex items-center justify-center">
+@@ -176,7 +176,7 @@ export const TopNav: React.FC<TopNavProps> = ({
+ 
+   return (
+     <>
+-      <header className="sticky top-0 z-30 bg-[#F4F9FF]/90 dark:bg-slate-900/90 backdrop-blur-lg border-b border-blue-100/80 dark:border-slate-800 transition-colors">
++      <header className="sticky top-0 z-30 bg-[#E0F2FE]/85 dark:bg-slate-900/90 backdrop-blur-lg rounded-b-[2rem] shadow-lip-sm transition-colors">
+         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+           {/* Zone 1: Brand Crest + AulaViva Wordmark */}
+           <button
+@@ -202,14 +202,14 @@ export const TopNav: React.FC<TopNavProps> = ({
+ 
+           {/* Zone 3: XP/Streak + Fullscreen Toggle (Desktop) + User Profile Pill + Drawer Trigger */}
+           <div className="flex items-center gap-2 shrink-0">
+-            <div className="hidden sm:flex items-center gap-2.5 text-xs font-mono-tabular font-bold bg-amber-50/90 dark:bg-amber-950/40 border-2 border-amber-300/90 dark:border-amber-600/60 rounded-full px-3.5 py-1 whitespace-nowrap shrink-0 shadow-2xs">
++            <div className="star-pill hidden sm:flex items-center gap-2.5 text-sm font-mono-tabular rounded-full px-4 py-1.5 whitespace-nowrap shrink-0">
+               <span className="inline-flex items-center gap-1 text-orange-600 dark:text-orange-400">
+-                <Flame className="w-3.5 h-3.5 fill-orange-500 text-orange-500" />
++                <Flame className="w-4 h-4 fill-orange-500 text-orange-500 animate-bob" />
+                 {user.stats.streakDays}
+               </span>
+               <span aria-hidden="true" className="text-amber-300 dark:text-amber-700">·</span>
+               <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300">
+-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
++                <Star className="w-4 h-4 fill-amber-400 text-amber-500 animate-bob" />
+                 {user.stats.xp} XP
+               </span>
+             </div>
+diff --git a/src/index.css b/src/index.css
+index 2db5f25..4ced1e1 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -1,11 +1,36 @@
+ @import "tailwindcss";
+ @custom-variant dark (&:where(.dark, .dark *));
+ 
++/* ==========================================================
++   AulaViva × "Candy 3D" design system
++   Inspired by the owl kids app: sky canvas, white rounded
++   cards, pastel tiles, solid 3D "lip" shadows, bouncy motion.
++   ========================================================== */
++@theme {
++  /* Softer, rounder corners everywhere */
++  --radius-lg: 0.875rem;
++  --radius-xl: 1.25rem;
++  --radius-2xl: 1.625rem;
++  --radius-3xl: 2.25rem;
++
++  /* Motion tokens */
++  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
++  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
++
++  --animate-float: float 3s ease-in-out infinite;
++  --animate-bob: bob 2.4s ease-in-out infinite;
++  --animate-pop-in: pop-in 0.45s var(--ease-bounce) both;
++  --animate-wiggle: wiggle 0.6s ease-in-out;
++  --animate-star-burst: star-burst 0.6s var(--ease-bounce);
++}
++
+ @layer base {
+   :root {
+-    --font-sans: "Plus Jakarta Sans", "Cairo", system-ui, -apple-system, sans-serif;
+-    --font-ar: "Cairo", "Plus Jakarta Sans", system-ui, sans-serif;
+-    --font-display: "Plus Jakarta Sans", "Cairo", system-ui, sans-serif;
++    /* Baloo Bhaijaan 2: rounded, playful, covers Arabic + Latin (Spanish accents) */
++    --font-sans: "Baloo Bhaijaan 2", "Tajawal", system-ui, -apple-system, sans-serif;
++    --font-ar: "Baloo Bhaijaan 2", "Tajawal", system-ui, sans-serif;
++    --font-display: "Baloo Bhaijaan 2", "Tajawal", system-ui, sans-serif;
++    --font-body: "Tajawal", "Baloo Bhaijaan 2", system-ui, sans-serif;
+     --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+ 
+     --brand-blue: #1D4ED8;
+@@ -15,10 +40,28 @@
+     --brand-amber: #F59E0B;
+     --brand-violet: #6D28D9;
+ 
+-    --surface-canvas: #EEF5FF;
++    --brand-green: #22C55E;
++    --brand-gold: #FACC15;
++
++    --ink: #1E3A5F;
++    --ink-strong: #0F2647;
++    --ink-gold: #813600;
++
++    --surface-canvas: #E0F2FE;
+     --surface-card: #FFFFFF;
+-    --surface-subtle: #F1F6FD;
++    --surface-subtle: #F1F8FF;
+     --border-soft: #DCE8F8;
++
++    /* Signature 3D "lip" (solid offset shadow under pressable things) */
++    --lip-card: 0 6px 0 #BFDBFE, 0 14px 28px -8px rgba(30, 58, 138, 0.14);
++    --lip-card-sm: 0 4px 0 #BFDBFE, 0 8px 16px -6px rgba(30, 58, 138, 0.12);
++    --lip-navy: 0 5px 0 #172554, 0 10px 18px -4px rgba(23, 37, 84, 0.3);
++    --lip-green: 0 5px 0 #15803D, 0 10px 18px -4px rgba(21, 128, 61, 0.3);
++    --lip-gold: 0 5px 0 #CA8A04, 0 10px 18px -4px rgba(202, 138, 4, 0.3);
++    --lip-sky: 0 5px 0 #0284C7, 0 10px 18px -4px rgba(2, 132, 199, 0.3);
++    --lip-dock: 0 8px 0 #BFDBFE, 0 18px 40px -8px rgba(30, 58, 138, 0.18);
++
++    --canvas-gradient: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 38%, #F0F9FF 72%, #FEFCE8 100%);
+   }
+ 
+   html.dark {
+@@ -26,12 +69,40 @@
+     --surface-card: #162033;
+     --surface-subtle: #0F172A;
+     --border-soft: #263449;
++
++    --lip-card: 0 6px 0 #020617, 0 14px 28px -8px rgba(2, 6, 23, 0.6);
++    --lip-card-sm: 0 4px 0 #020617, 0 8px 16px -6px rgba(2, 6, 23, 0.5);
++    --lip-dock: 0 8px 0 #020617, 0 18px 40px -8px rgba(2, 6, 23, 0.7);
++
++    --canvas-gradient: linear-gradient(180deg, #0B1A33 0%, #0F172A 50%, #0B1220 100%);
+   }
+ 
+   html {
+     font-family: var(--font-sans);
+     scroll-behavior: smooth;
+     background-color: var(--surface-canvas);
++    background-image: var(--canvas-gradient);
++    background-attachment: fixed;
++    -webkit-tap-highlight-color: transparent;
++  }
++
++  body {
++    min-height: 100vh;
++  }
++
++  h1, h2, h3 {
++    font-family: var(--font-display);
++    letter-spacing: 0;
++  }
++
++  /* Every button gets a tactile, bouncy press */
++  button:not(:disabled), [role="button"] {
++    transition-property: transform, box-shadow, background-color, border-color, color, opacity, filter;
++    transition-duration: 120ms;
++    transition-timing-function: ease;
++  }
++  button:not(:disabled):active, [role="button"]:active {
++    transform: translateY(3px) scale(0.98);
+   }
+ 
+   html[dir="rtl"] {
+@@ -47,9 +118,10 @@
+   font-family: var(--font-sans);
+ }
+ 
++/* Numbers: rounded display font, Latin digits, aligned */
+ .font-mono-tabular {
+-  font-family: var(--font-mono);
+-  font-variant-numeric: tabular-nums;
++  font-family: var(--font-display);
++  font-variant-numeric: tabular-nums lining-nums;
+ }
+ 
+ .tabular-nums {
+@@ -60,13 +132,55 @@
+   text-wrap: balance;
+ }
+ 
+-/* Signature AulaViva Palette: Royal Cobalt + Sky + Warm Amber */
++/* Signature palette: Navy banner + Candy green CTA + Gold stars + Sky */
+ .bg-aulaviva-gradient {
+-  background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 52%, #2563EB 100%);
++  background: linear-gradient(180deg, #2348A8 0%, #1E3A8A 100%);
+ }
+ 
+ .bg-aulaviva-amber {
+-  background: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
++  background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
++}
++
++.bg-candy-green {
++  background: linear-gradient(180deg, #4ADE80 0%, #22C55E 100%);
++  color: #fff;
++}
++
++.bg-candy-sky {
++  background: linear-gradient(180deg, #7DD3FC 0%, #38BDF8 100%);
++  color: #fff;
++}
++
++/* 3D lips on the brand buttons */
++button.bg-aulaviva-gradient, a.bg-aulaviva-gradient { box-shadow: var(--lip-navy) !important; }
++button.bg-aulaviva-amber, a.bg-aulaviva-amber { box-shadow: var(--lip-gold) !important; }
++button.bg-candy-green, a.bg-candy-green { box-shadow: var(--lip-green) !important; }
++button.bg-candy-sky, a.bg-candy-sky { box-shadow: var(--lip-sky) !important; }
++button.bg-aulaviva-gradient:active, button.bg-aulaviva-amber:active,
++button.bg-candy-green:active, button.bg-candy-sky:active {
++  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.35) !important;
++  transform: translateY(4px);
++}
++
++/* Gold star / XP pill (like the "⭐ 37" counter) */
++.star-pill {
++  background: linear-gradient(180deg, #FEF08A 0%, #FDE047 100%);
++  border: 2px solid #fff;
++  box-shadow: var(--lip-gold);
++  color: var(--ink-gold);
++  font-family: var(--font-display);
++  font-weight: 800;
++}
++html.dark .star-pill {
++  border-color: rgba(255, 255, 255, 0.15);
++}
++
++/* Candy progress bar: pink → orange → yellow, fills right-to-left in RTL */
++.progress-candy {
++  background-image: linear-gradient(90deg, #EC4899 0%, #F97316 50%, #FACC15 100%);
++}
++[dir="rtl"] .progress-candy {
++  background-image: linear-gradient(270deg, #EC4899 0%, #F97316 50%, #FACC15 100%);
+ }
+ 
+ .text-aulaviva-gradient {
+@@ -76,20 +190,17 @@
+   -webkit-text-fill-color: transparent;
+ }
+ 
++/* Cards: white with the solid blue "lip" underneath */
+ .shadow-soft {
+-  box-shadow: 0 10px 26px -6px rgba(29, 78, 216, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
++  box-shadow: var(--lip-card);
+ }
+ 
+ .shadow-dock {
+-  box-shadow: 0 14px 34px -8px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(219, 234, 254, 0.9);
+-}
+-
+-html.dark .shadow-soft {
+-  box-shadow: 0 12px 28px -6px rgba(2, 6, 23, 0.55);
++  box-shadow: var(--lip-dock);
+ }
+ 
+-html.dark .shadow-dock {
+-  box-shadow: 0 14px 34px -8px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(51, 65, 85, 0.7);
++.shadow-lip-sm {
++  box-shadow: var(--lip-card-sm);
+ }
+ 
+ .no-scrollbar::-webkit-scrollbar {
+@@ -101,22 +212,57 @@ html.dark .shadow-dock {
+   scrollbar-width: none;
+ }
+ 
+-@keyframes floatSlow {
+-  0%, 100% { transform: translateY(0px); }
+-  50% { transform: translateY(-5px); }
++/* ---------- Motion ---------- */
++@keyframes float {
++  0%, 100% { transform: translateY(0); }
++  50% { transform: translateY(-8px); }
+ }
+-
+-.animate-float {
+-  animation: floatSlow 5s ease-in-out infinite;
++@keyframes bob {
++  0%, 100% { transform: rotate(-4deg); }
++  50% { transform: rotate(4deg); }
++}
++@keyframes pop-in {
++  0% { opacity: 0; transform: scale(0.6); }
++  100% { opacity: 1; transform: scale(1); }
++}
++@keyframes wiggle {
++  0%, 100% { transform: rotate(0); }
++  25% { transform: rotate(-12deg); }
++  75% { transform: rotate(12deg); }
++}
++@keyframes star-burst {
++  0% { transform: scale(1); }
++  40% { transform: scale(1.35) rotate(-10deg); }
++  100% { transform: scale(1); }
+ }
+-
+ @keyframes fadeSlideUp {
+-  from { opacity: 0; transform: translateY(10px); }
++  from { opacity: 0; transform: translateY(24px); }
+   to { opacity: 1; transform: translateY(0); }
+ }
+ 
++/* Page enter: rise in, then children cascade one after another */
+ .screen-enter {
+-  animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
++  animation: fadeSlideUp 0.5s var(--ease-soft) both;
++}
++.screen-enter > * {
++  animation: fadeSlideUp 0.5s var(--ease-soft) both;
++}
++.screen-enter > *:nth-child(2) { animation-delay: 0.06s; }
++.screen-enter > *:nth-child(3) { animation-delay: 0.12s; }
++.screen-enter > *:nth-child(4) { animation-delay: 0.18s; }
++.screen-enter > *:nth-child(5) { animation-delay: 0.24s; }
++.screen-enter > *:nth-child(6) { animation-delay: 0.30s; }
++.screen-enter > *:nth-child(n+7) { animation-delay: 0.36s; }
++
++/* Icons wiggle when their button is tapped */
++button:active > svg:first-child,
++button:active img {
++  animation: wiggle 0.6s ease-in-out;
++}
++
++/* Modals pop in with a bounce */
++[role="dialog"], .modal-pop {
++  animation: pop-in 0.45s var(--ease-bounce) both;
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+-- 
+2.43.0
+

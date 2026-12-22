@@ -1,0 +1,422 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global deny-by-default fallback
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Security Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isEmailVerified()
+        && request.auth.token.email == 'learnwithbrotes@gmail.com';
+    }
+
+    function isApprovedUser(userId) {
+      return isAdmin() || (
+        exists(/databases/$(database)/documents/accessRequests/$(userId))
+        && get(/databases/$(database)/documents/accessRequests/$(userId)).data.status == 'approved'
+      );
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && !id.matches('.*[/].*')
+        && id != '.'
+        && id != '..';
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isNonNegInt(val) {
+      return val is int && val >= 0;
+    }
+
+    function isValidLanguage(lang) {
+      return lang in ['ar', 'es', 'en', 'fr'];
+    }
+
+    function isValidLevel(lvl) {
+      return lvl in ['A1', 'A2', 'B1', 'B2'];
+    }
+
+    // --- Domain Validators ---
+    function isValidAccessRequest(data) {
+      let requiredKeys = [
+        'uid', 'email', 'displayName', 'photoUrl', 'language',
+        'status', 'requestedAt', 'createdAt', 'updatedAt'
+      ];
+      let allowedKeys = [
+        'uid', 'email', 'displayName', 'photoUrl', 'language',
+        'status', 'requestedAt', 'approvedAt', 'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 1 && data.email.size() <= 200
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.photoUrl is string && data.photoUrl.size() <= 2000
+        && isValidLanguage(data.language)
+        && data.status in ['pending', 'code_issued', 'approved', 'revoked']
+        && data.requestedAt is timestamp
+        && (!('approvedAt' in data) || data.approvedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAccessCode(data) {
+      let requiredKeys = [
+        'uid', 'email', 'codeHash', 'used', 'issuedBy', 'createdAt', 'updatedAt'
+      ];
+      let allowedKeys = [
+        'uid', 'email', 'codeHash', 'used', 'issuedBy',
+        'submittedCode', 'redeemedAt', 'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 1 && data.email.size() <= 200
+        && data.codeHash is string && data.codeHash.size() == 64 && data.codeHash.matches('^[0-9a-f]{64}$')
+        && data.used is bool
+        && data.issuedBy is string && data.issuedBy.size() >= 1 && data.issuedBy.size() <= 200
+        && (!('submittedCode' in data) || (data.submittedCode is string && data.submittedCode.size() >= 4 && data.submittedCode.size() <= 64))
+        && (!('redeemedAt' in data) || data.redeemedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      let allowedKeys = [
+        'uid', 'name', 'email', 'photoUrl', 'language', 'level',
+        'dailyTasksDate', 'dailyTasks', 'grammarScores', 'readingScores',
+        'listeningScores', 'totalAttempts', 'totalCorrect', 'xp',
+        'streakDays', 'lastActiveDate', 'weeklyActivity',
+        'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.email is string && data.email.size() <= 200
+        && data.photoUrl is string && data.photoUrl.size() <= 2000
+        && isValidLanguage(data.language)
+        && isValidLevel(data.level)
+        && data.dailyTasksDate is string && data.dailyTasksDate.size() >= 1 && data.dailyTasksDate.size() <= 20
+        && data.dailyTasks is list && data.dailyTasks.size() <= 30
+        && data.grammarScores is map && data.grammarScores.size() <= 500
+        && data.readingScores is map && data.readingScores.size() <= 500
+        && data.listeningScores is map && data.listeningScores.size() <= 500
+        && isNonNegInt(data.totalAttempts) && data.totalAttempts <= 1000000
+        && isNonNegInt(data.totalCorrect) && data.totalCorrect <= 1000000
+        && isNonNegInt(data.xp) && data.xp <= 10000000
+        && isNonNegInt(data.streakDays) && data.streakDays <= 10000
+        && data.lastActiveDate is string && data.lastActiveDate.size() <= 20
+        && data.weeklyActivity is map && data.weeklyActivity.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProductionSubmission(data) {
+      let allowedKeys = [
+        'id', 'uid', 'taskId', 'taskTitle', 'taskType',
+        'response', 'evaluation', 'submittedAt',
+        'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 120
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.taskId is string && data.taskId.size() >= 1 && data.taskId.size() <= 120
+        && data.taskTitle is string && data.taskTitle.size() >= 1 && data.taskTitle.size() <= 300
+        && data.taskType in ['production', 'mediation']
+        && data.response is string && data.response.size() <= 15000
+        && data.evaluation is map && data.evaluation.size() <= 20
+        && data.submittedAt is string && data.submittedAt.size() >= 1 && data.submittedAt.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVideoAnalysis(data) {
+      let requiredKeys = [
+        'id', 'uid', 'videoId', 'videoUrl', 'transcript', 'title',
+        'estimatedLevel', 'levelRationale', 'summarySpanish', 'summaryUiLang',
+        'culturalNote', 'keyThemes', 'commonExpressions', 'shadowingSentences',
+        'clozeDrills', 'vocabulary', 'grammarPoints', 'comprehensionQuiz',
+        'mediationPrompt', 'analyzedAt', 'createdAt', 'updatedAt'
+      ];
+      let allowedKeys = [
+        'id', 'uid', 'videoId', 'videoUrl', 'transcript', 'title',
+        'estimatedLevel', 'levelRationale', 'summarySpanish', 'summaryUiLang',
+        'culturalNote', 'keyThemes', 'commonExpressions', 'shadowingSentences',
+        'clozeDrills', 'vocabulary', 'grammarPoints', 'comprehensionQuiz',
+        'mediationPrompt', 'analyzedAt', 'quizScore', 'promptEvaluation',
+        'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 120
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.videoId is string && data.videoId.size() <= 120
+        && data.videoUrl is string && data.videoUrl.size() <= 1000
+        && data.transcript is string && data.transcript.size() <= 100000
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 300
+        && data.estimatedLevel is string && data.estimatedLevel.size() >= 1 && data.estimatedLevel.size() <= 20
+        && data.levelRationale is string && data.levelRationale.size() <= 2000
+        && data.summarySpanish is string && data.summarySpanish.size() <= 5000
+        && data.summaryUiLang is string && data.summaryUiLang.size() <= 5000
+        && data.culturalNote is string && data.culturalNote.size() <= 3000
+        && data.keyThemes is list && data.keyThemes.size() <= 30
+        && data.commonExpressions is list && data.commonExpressions.size() <= 40
+        && data.shadowingSentences is list && data.shadowingSentences.size() <= 40
+        && data.clozeDrills is list && data.clozeDrills.size() <= 40
+        && data.vocabulary is list && data.vocabulary.size() <= 60
+        && data.grammarPoints is list && data.grammarPoints.size() <= 40
+        && data.comprehensionQuiz is list && data.comprehensionQuiz.size() <= 30
+        && data.mediationPrompt is string && data.mediationPrompt.size() <= 3000
+        && data.analyzedAt is string && data.analyzedAt.size() >= 1 && data.analyzedAt.size() <= 40
+        && (!('quizScore' in data) || (data.quizScore is number && data.quizScore >= 0 && data.quizScore <= 100))
+        && (!('promptEvaluation' in data) || (data.promptEvaluation is map && data.promptEvaluation.size() <= 20))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Access Control & One-Time Passcode Collections ---
+    match /accessRequests/{userId} {
+      allow get: if isAdmin() || isOwner(userId);
+      allow list: if isAdmin();
+
+      allow create: if isOwner(userId)
+        && isEmailVerified()
+        && isValidId(userId)
+        && isValidAccessRequest(incoming())
+        && incoming().uid == userId
+        && incoming().email == request.auth.token.email
+        && incoming().status == 'pending'
+        && !('approvedAt' in incoming())
+        && incoming().requestedAt == request.time
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if (
+        isSignedIn()
+        && isEmailVerified()
+        && isValidId(userId)
+        && isValidAccessRequest(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Admin updates status (issue code, approve, or revoke)
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'approvedAt', 'updatedAt'])
+          ) ||
+          // Action 2: Owner atomically redeems single-use code bound to their UID
+          (
+            isOwner(userId)
+            && existing().status == 'code_issued'
+            && incoming().status == 'approved'
+            && incoming().approvedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'approvedAt', 'updatedAt'])
+            && get(/databases/$(database)/documents/accessCodes/$(userId)).data.used == false
+            && getAfter(/databases/$(database)/documents/accessCodes/$(userId)).data.used == true
+          ) ||
+          // Action 3: Owner refreshes metadata while pending
+          (
+            isOwner(userId)
+            && existing().status == 'pending'
+            && incoming().status == 'pending'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'language', 'requestedAt', 'updatedAt'])
+          )
+        )
+      );
+
+      allow delete: if (isAdmin() || isOwner(userId))
+        && isEmailVerified()
+        && isValidId(userId);
+    }
+
+    match /accessCodes/{userId} {
+      allow get, list: if isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(userId)
+        && isValidAccessCode(incoming())
+        && incoming().uid == userId
+        && incoming().used == false
+        && !('submittedCode' in incoming())
+        && !('redeemedAt' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if (
+        isSignedIn()
+        && isEmailVerified()
+        && isValidId(userId)
+        && isValidAccessCode(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Admin issues or re-issues a single-use code hash
+          (
+            isAdmin()
+            && incoming().used == false
+            && !('submittedCode' in incoming())
+            && !('redeemedAt' in incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly(['codeHash', 'used', 'issuedBy', 'submittedCode', 'redeemedAt', 'updatedAt'])
+          ) ||
+          // Action 2: Owner redeems the unused code bound to their UID atomically
+          (
+            isOwner(userId)
+            && existing().used == false
+            && incoming().used == true
+            && incoming().codeHash == existing().codeHash
+            && incoming().issuedBy == existing().issuedBy
+            && incoming().submittedCode is string
+            && incoming().submittedCode.size() >= 4
+            && incoming().submittedCode.size() <= 64
+            && hashing.sha256((userId + ':' + incoming().submittedCode).toUtf8()).toHexString().lower() == existing().codeHash
+            && incoming().redeemedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['used', 'submittedCode', 'redeemedAt', 'updatedAt'])
+            && getAfter(/databases/$(database)/documents/accessRequests/$(userId)).data.status == 'approved'
+          )
+        )
+      );
+
+      allow delete: if (isAdmin() || isOwner(userId))
+        && isEmailVerified()
+        && isValidId(userId);
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow read: if isOwner(userId) && isEmailVerified() && isApprovedUser(userId);
+
+      allow create: if isOwner(userId)
+        && isEmailVerified()
+        && isApprovedUser(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isEmailVerified()
+        && isApprovedUser(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'email', 'photoUrl', 'language', 'level',
+          'dailyTasksDate', 'dailyTasks', 'grammarScores', 'readingScores',
+          'listeningScores', 'totalAttempts', 'totalCorrect', 'xp',
+          'streakDays', 'lastActiveDate', 'weeklyActivity', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId)
+        && isEmailVerified()
+        && isValidId(userId);
+
+      match /productionSubmissions/{submissionId} {
+        allow read: if isOwner(userId) && isEmailVerified() && isApprovedUser(userId);
+
+        allow create: if isOwner(userId)
+          && isEmailVerified()
+          && isApprovedUser(userId)
+          && isValidId(userId)
+          && isValidId(submissionId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidProductionSubmission(incoming())
+          && incoming().id == submissionId
+          && incoming().uid == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isOwner(userId)
+          && isEmailVerified()
+          && isApprovedUser(userId)
+          && isValidId(userId)
+          && isValidId(submissionId)
+          && isValidProductionSubmission(incoming())
+          && incoming().id == existing().id
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'taskId', 'taskTitle', 'taskType', 'response', 'evaluation', 'submittedAt', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId)
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(submissionId);
+      }
+
+      match /videoAnalyses/{analysisId} {
+        allow read: if isOwner(userId) && isEmailVerified() && isApprovedUser(userId);
+
+        allow create: if isOwner(userId)
+          && isEmailVerified()
+          && isApprovedUser(userId)
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidVideoAnalysis(incoming())
+          && incoming().id == analysisId
+          && incoming().uid == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isOwner(userId)
+          && isEmailVerified()
+          && isApprovedUser(userId)
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && isValidVideoAnalysis(incoming())
+          && incoming().id == existing().id
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'videoId', 'videoUrl', 'transcript', 'title', 'estimatedLevel',
+            'levelRationale', 'summarySpanish', 'summaryUiLang', 'culturalNote',
+            'keyThemes', 'commonExpressions', 'shadowingSentences', 'clozeDrills',
+            'vocabulary', 'grammarPoints', 'comprehensionQuiz', 'mediationPrompt',
+            'analyzedAt', 'quizScore', 'promptEvaluation', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId)
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(analysisId);
+      }
+    }
+  }
+}

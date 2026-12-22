@@ -1,0 +1,275 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================
+   AulaViva × "Candy 3D" design system
+   Inspired by the owl kids app: sky canvas, white rounded
+   cards, pastel tiles, solid 3D "lip" shadows, bouncy motion.
+   ========================================================== */
+@theme {
+  /* Softer, rounder corners everywhere */
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.625rem;
+  --radius-3xl: 2.25rem;
+
+  /* Motion tokens */
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-float: float 3s ease-in-out infinite;
+  --animate-bob: bob 2.4s ease-in-out infinite;
+  --animate-pop-in: pop-in 0.45s var(--ease-bounce) both;
+  --animate-wiggle: wiggle 0.6s ease-in-out;
+  --animate-star-burst: star-burst 0.6s var(--ease-bounce);
+}
+
+@layer base {
+  :root {
+    /* Baloo Bhaijaan 2: rounded, playful, covers Arabic + Latin (Spanish accents) */
+    --font-sans: "Baloo Bhaijaan 2", "Tajawal", system-ui, -apple-system, sans-serif;
+    --font-ar: "Baloo Bhaijaan 2", "Tajawal", system-ui, sans-serif;
+    --font-display: "Baloo Bhaijaan 2", "Tajawal", system-ui, sans-serif;
+    --font-body: "Tajawal", "Baloo Bhaijaan 2", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+    --brand-blue: #1D4ED8;
+    --brand-deep: #1E3A8A;
+    --brand-sky: #0EA5E9;
+    --brand-emerald: #10B981;
+    --brand-amber: #F59E0B;
+    --brand-violet: #6D28D9;
+
+    --brand-green: #22C55E;
+    --brand-gold: #FACC15;
+
+    --ink: #1E3A5F;
+    --ink-strong: #0F2647;
+    --ink-gold: #813600;
+
+    --surface-canvas: #E0F2FE;
+    --surface-card: #FFFFFF;
+    --surface-subtle: #F1F8FF;
+    --border-soft: #DCE8F8;
+
+    /* Signature 3D "lip" (solid offset shadow under pressable things) */
+    --lip-card: 0 6px 0 #BFDBFE, 0 14px 28px -8px rgba(30, 58, 138, 0.14);
+    --lip-card-sm: 0 4px 0 #BFDBFE, 0 8px 16px -6px rgba(30, 58, 138, 0.12);
+    --lip-navy: 0 5px 0 #172554, 0 10px 18px -4px rgba(23, 37, 84, 0.3);
+    --lip-green: 0 5px 0 #15803D, 0 10px 18px -4px rgba(21, 128, 61, 0.3);
+    --lip-gold: 0 5px 0 #CA8A04, 0 10px 18px -4px rgba(202, 138, 4, 0.3);
+    --lip-sky: 0 5px 0 #0284C7, 0 10px 18px -4px rgba(2, 132, 199, 0.3);
+    --lip-dock: 0 8px 0 #BFDBFE, 0 18px 40px -8px rgba(30, 58, 138, 0.18);
+
+    --canvas-gradient: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 38%, #F0F9FF 72%, #FEFCE8 100%);
+  }
+
+  html.dark {
+    --surface-canvas: #0B1220;
+    --surface-card: #162033;
+    --surface-subtle: #0F172A;
+    --border-soft: #263449;
+
+    --lip-card: 0 6px 0 #020617, 0 14px 28px -8px rgba(2, 6, 23, 0.6);
+    --lip-card-sm: 0 4px 0 #020617, 0 8px 16px -6px rgba(2, 6, 23, 0.5);
+    --lip-dock: 0 8px 0 #020617, 0 18px 40px -8px rgba(2, 6, 23, 0.7);
+
+    --canvas-gradient: linear-gradient(180deg, #0B1A33 0%, #0F172A 50%, #0B1220 100%);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: var(--surface-canvas);
+    background-image: var(--canvas-gradient);
+    background-attachment: fixed;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100vh;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: 0;
+  }
+
+  /* Every button gets a tactile, bouncy press */
+  button:not(:disabled), [role="button"] {
+    transition-property: transform, box-shadow, background-color, border-color, color, opacity, filter;
+    transition-duration: 120ms;
+    transition-timing-function: ease;
+  }
+  button:not(:disabled):active, [role="button"]:active {
+    transform: translateY(3px) scale(0.98);
+  }
+
+  html[dir="rtl"] {
+    font-family: var(--font-ar);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-editorial {
+  font-family: var(--font-sans);
+}
+
+/* Numbers: rounded display font, Latin digits, aligned */
+.font-mono-tabular {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Signature palette: Navy banner + Candy green CTA + Gold stars + Sky */
+.bg-aulaviva-gradient {
+  background: linear-gradient(180deg, #2348A8 0%, #1E3A8A 100%);
+}
+
+.bg-aulaviva-amber {
+  background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
+}
+
+.bg-candy-green {
+  background: linear-gradient(180deg, #4ADE80 0%, #22C55E 100%);
+  color: #fff;
+}
+
+.bg-candy-sky {
+  background: linear-gradient(180deg, #7DD3FC 0%, #38BDF8 100%);
+  color: #fff;
+}
+
+/* 3D lips on the brand buttons */
+button.bg-aulaviva-gradient, a.bg-aulaviva-gradient { box-shadow: var(--lip-navy) !important; }
+button.bg-aulaviva-amber, a.bg-aulaviva-amber { box-shadow: var(--lip-gold) !important; }
+button.bg-candy-green, a.bg-candy-green { box-shadow: var(--lip-green) !important; }
+button.bg-candy-sky, a.bg-candy-sky { box-shadow: var(--lip-sky) !important; }
+button.bg-aulaviva-gradient:active, button.bg-aulaviva-amber:active,
+button.bg-candy-green:active, button.bg-candy-sky:active {
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.35) !important;
+  transform: translateY(4px);
+}
+
+/* Gold star / XP pill (like the "⭐ 37" counter) */
+.star-pill {
+  background: linear-gradient(180deg, #FEF08A 0%, #FDE047 100%);
+  border: 2px solid #fff;
+  box-shadow: var(--lip-gold);
+  color: var(--ink-gold);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+html.dark .star-pill {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Candy progress bar: pink → orange → yellow, fills right-to-left in RTL */
+.progress-candy {
+  background-image: linear-gradient(90deg, #EC4899 0%, #F97316 50%, #FACC15 100%);
+}
+[dir="rtl"] .progress-candy {
+  background-image: linear-gradient(270deg, #EC4899 0%, #F97316 50%, #FACC15 100%);
+}
+
+.text-aulaviva-gradient {
+  background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 55%, #059669 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Cards: white with the solid blue "lip" underneath */
+.shadow-soft {
+  box-shadow: var(--lip-card);
+}
+
+.shadow-dock {
+  box-shadow: var(--lip-dock);
+}
+
+.shadow-lip-sm {
+  box-shadow: var(--lip-card-sm);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ---------- Motion ---------- */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes bob {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.6); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-12deg); }
+  75% { transform: rotate(12deg); }
+}
+@keyframes star-burst {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35) rotate(-10deg); }
+  100% { transform: scale(1); }
+}
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Page enter: rise in, then children cascade one after another */
+.screen-enter {
+  animation: fadeSlideUp 0.5s var(--ease-soft) both;
+}
+.screen-enter > * {
+  animation: fadeSlideUp 0.5s var(--ease-soft) both;
+}
+.screen-enter > *:nth-child(2) { animation-delay: 0.06s; }
+.screen-enter > *:nth-child(3) { animation-delay: 0.12s; }
+.screen-enter > *:nth-child(4) { animation-delay: 0.18s; }
+.screen-enter > *:nth-child(5) { animation-delay: 0.24s; }
+.screen-enter > *:nth-child(6) { animation-delay: 0.30s; }
+.screen-enter > *:nth-child(n+7) { animation-delay: 0.36s; }
+
+/* Icons wiggle when their button is tapped */
+button:active > svg:first-child,
+button:active img {
+  animation: wiggle 0.6s ease-in-out;
+}
+
+/* Modals pop in with a bounce */
+[role="dialog"], .modal-pop {
+  animation: pop-in 0.45s var(--ease-bounce) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
